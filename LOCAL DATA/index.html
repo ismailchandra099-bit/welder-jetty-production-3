@@ -1,0 +1,978 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WELDER JETTY PRODUCTION 3 - Local Data</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =================================
+         SIDEBAR
+    ================================== -->
+
+    <aside class="sidebar">
+
+        <h2>WELDER JETTY PRODUCTION 3</h2>
+
+        <ul>
+
+            <li>
+                <a href="#" id="dashboardMenu">Dashboard</a>
+            </li>
+
+            <li>
+                <a href="#" id="jobPlanMenu">Job Plan</a>
+            </li>
+
+            <li>
+                <a href="#" id="projectsProgressMenu">
+                    Projects On Progress
+                </a>
+            </li>
+
+            <li>
+                <a href="#" id="projectsFinishedMenu">
+                    Projects Finished
+                </a>
+            </li>
+
+            <li>
+                <a href="../html.idk.html">Back to Website</a>
+            </li>
+
+        </ul>
+
+    </aside>
+
+
+    <!-- =================================
+         MAIN CONTENT
+    ================================== -->
+
+    <main class="main">
+
+        <!-- =================================
+             DASHBOARD SECTION
+        ================================== -->
+
+        <section id="dashboardSection">
+
+            <!-- DASHBOARD HEADER -->
+
+            <div class="header">
+
+                <h1>Dashboard</h1>
+
+                <p>Welcome to Engineering Local Data Panel</p>
+
+            </div>
+
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <div class="cards">
+
+                <div class="card">
+
+                    <h3>Total Projects</h3>
+
+                    <p id="totalProjects">0</p>
+
+                </div>
+
+
+                <div class="card">
+
+                    <h3>Total Services</h3>
+
+                    <p id="totalServices">0</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 PROJECT MANAGEMENT
+            ================================== -->
+
+            <h2>Add New Project</h2>
+
+            <br>
+
+            <form id="projectForm">
+
+                <label>Project Name</label>
+
+                <input
+                    type="text"
+                    id="projectName"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Category</label>
+
+                <input
+                    type="text"
+                    id="projectCategory"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Location</label>
+
+                <input
+                    type="text"
+                    id="projectLocation"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Start Date</label>
+
+                <input
+                    type="date"
+                    id="projectStartDate"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>End Date</label>
+
+                <input
+                    type="date"
+                    id="projectEndDate"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Project Progress (%)</label>
+
+                <input
+                    type="number"
+                    id="projectProgress"
+                    min="0"
+                    max="100"
+                    value="0"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Description</label>
+
+                <textarea
+                    id="projectDescription"
+                    required
+                ></textarea>
+
+                <br><br>
+
+
+                <label>Project Image</label>
+
+                <input
+                    type="file"
+                    id="projectImage"
+                    accept="image/*"
+                >
+
+                <br><br>
+
+
+                <button type="submit">
+                    Add Project
+                </button>
+
+            </form>
+
+
+            <br><br>
+
+
+            <!-- RECENT PROJECTS -->
+
+            <h2>Recent Projects</h2>
+
+            <br>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>No</th>
+                        <th>Project Name</th>
+                        <th>Category</th>
+                        <th>Image</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="projectsTable"></tbody>
+
+            </table>
+
+
+            <br><br>
+
+
+            <!-- =================================
+                 SERVICE MANAGEMENT
+            ================================== -->
+
+            <h2>Service Management</h2>
+
+            <br>
+
+            <form id="serviceForm">
+
+                <label>Equipment Name</label>
+
+                <input
+                    type="text"
+                    id="serviceEquipment"
+                    placeholder="Dump Truck"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Equipment Number</label>
+
+                <input
+                    type="text"
+                    id="serviceUnitNumber"
+                    placeholder="DT-015"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Service Category</label>
+
+                <select id="serviceCategory" required>
+
+                    <option value="">Select Service</option>
+
+                    <option value="Welding Repair">
+                        Welding Repair
+                    </option>
+
+                    <option value="Mechanical Repair">
+                        Mechanical Repair
+                    </option>
+
+                    <option value="Hydraulic Repair">
+                        Hydraulic Repair
+                    </option>
+
+                    <option value="Electrical Repair">
+                        Electrical Repair
+                    </option>
+
+                    <option value="Maintenance">
+                        Maintenance
+                    </option>
+
+                    <option value="Other">
+                        Other
+                    </option>
+
+                </select>
+
+                <br><br>
+
+
+                <label>Problem Description</label>
+
+                <textarea
+                    id="serviceProblem"
+                    required
+                    placeholder="Describe the equipment damage..."
+                ></textarea>
+
+                <br><br>
+
+
+                <label>Service Location</label>
+
+                <input
+                    type="text"
+                    id="serviceLocation"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Start Date</label>
+
+                <input
+                    type="date"
+                    id="serviceStartDate"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Target Completion</label>
+
+                <input
+                    type="date"
+                    id="serviceEndDate"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Service Progress (%)</label>
+
+                <input
+                    type="number"
+                    id="serviceProgress"
+                    min="0"
+                    max="100"
+                    value="0"
+                    required
+                >
+
+                <br><br>
+
+
+                <label>Before Repair Photo</label>
+
+                <input
+                    type="file"
+                    id="serviceBeforeImage"
+                    accept="image/*"
+                >
+
+                <br><br>
+
+
+                <button type="submit">
+                    Add Service
+                </button>
+
+            </form>
+
+
+            <br><br>
+
+
+            <!-- RECENT SERVICES -->
+
+            <h2>Recent Services</h2>
+
+            <br>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>No</th>
+                        <th>Service ID</th>
+                        <th>Equipment</th>
+                        <th>Unit Number</th>
+                        <th>Service Category</th>
+                        <th>Before Photo</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="servicesTable"></tbody>
+
+            </table>
+
+        </section>
+
+
+       
+<!-- =================================
+     JOB PLAN MANAGEMENT SECTION
+================================== -->
+
+<section id="jobPlanSection" style="display: none;">
+
+    <!-- PAGE HEADER -->
+
+    <div class="header">
+        <h1>Job Plan Management</h1>
+        <p>Create, organize, and manage engineering work plans.</p>
+    </div>
+
+
+    <!-- JOB PLAN STATISTICS -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Job Plans</h3>
+            <p id="totalJobPlans">0</p>
+        </div>
+
+        <div class="card">
+            <h3>In Progress</h3>
+            <p id="activeJobPlans">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Completed</h3>
+            <p id="completedJobPlans">0</p>
+        </div>
+
+    </div>
+
+
+    <!-- CREATE JOB PLAN -->
+
+    <div class="jobplan-form-container">
+
+        <h2>Create New Job Plan</h2>
+
+        <form id="jobPlanForm">
+
+            <h3>01. Job Plan Information</h3>
+
+            <label for="jobPlanTitle">Job Plan Title</label>
+            <input
+                type="text"
+                id="jobPlanTitle"
+                placeholder="Steel Structure Fabrication"
+                required
+            >
+
+            <label for="jobPlanProject">Project Name</label>
+            <input
+                type="text"
+                id="jobPlanProject"
+                placeholder="Enter project name"
+                required
+            >
+
+            <label for="jobPlanLocation">Work Location</label>
+            <input
+                type="text"
+                id="jobPlanLocation"
+                placeholder="Enter work location"
+                required
+            >
+
+            <label for="jobPlanCategory">Work Category</label>
+            <select id="jobPlanCategory" required>
+                <option value="">Select Category</option>
+                <option value="Fabrication">Fabrication</option>
+                <option value="Installation">Installation</option>
+                <option value="Welding">Welding</option>
+                <option value="Mechanical">Mechanical</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Construction">Construction</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label for="jobPlanDescription">Job Description</label>
+            <textarea
+                id="jobPlanDescription"
+                placeholder="Describe the scope of work..."
+                required
+            ></textarea>
+
+
+            <h3>02. Work Schedule</h3>
+
+            <label for="jobPlanStartDate">Start Date</label>
+            <input
+                type="date"
+                id="jobPlanStartDate"
+                required
+            >
+
+            <label for="jobPlanEndDate">Target Completion Date</label>
+            <input
+                type="date"
+                id="jobPlanEndDate"
+                required
+            >
+
+
+            <h3>03. Manpower Requirements</h3>
+
+            <label for="jobPlanManpower">Total Manpower</label>
+            <input
+                type="number"
+                id="jobPlanManpower"
+                min="0"
+                placeholder="Number of workers"
+            >
+
+            <label for="jobPlanSupervisor">Supervisor</label>
+            <input
+                type="text"
+                id="jobPlanSupervisor"
+                placeholder="Supervisor name"
+            >
+
+
+            <h3>04. Material & Equipment</h3>
+
+            <label for="jobPlanMaterials">Required Materials</label>
+            <textarea
+                id="jobPlanMaterials"
+                placeholder="List required materials..."
+            ></textarea>
+
+            <label for="jobPlanEquipment">Required Equipment</label>
+            <textarea
+                id="jobPlanEquipment"
+                placeholder="List required equipment and tools..."
+            ></textarea>
+
+
+            <h3>05. Documents & Engineering Drawings</h3>
+
+            <label for="jobPlanFiles">
+                Upload Documents / Drawings
+            </label>
+
+            <input
+                type="file"
+                id="jobPlanFiles"
+                accept=".pdf,.xlsx,.xls,.doc,.docx,.dwg,.dxf,.jpg,.jpeg,.png"
+                multiple
+            >
+
+            <p class="upload-note">
+                Supported formats: PDF, Excel, Word, DWG, DXF, JPG and PNG.
+            </p>
+
+
+            <h3>06. Job Plan Status</h3>
+
+            <label for="jobPlanStatus">Status</label>
+
+            <select id="jobPlanStatus">
+                <option value="Draft">Draft</option>
+                <option value="Planned">Planned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+
+            <button type="submit">
+                Save Job Plan
+            </button>
+
+            <button type="reset" class="reset-button">
+                Reset Form
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- JOB PLAN RECORDS -->
+
+    <div class="jobplan-table-container">
+
+        <h2>Job Plan Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Job Plan ID</th>
+                        <th>Job Plan Title</th>
+                        <th>Project</th>
+                        <th>Location</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Documents</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="jobPlansTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+        <!-- =================================
+             PROJECTS ON PROGRESS SECTION
+             TEMPORARILY HIDDEN
+        ================================== -->
+
+        <section
+            id="projectsProgressSection"
+            style="display: none;"
+        >
+
+            <div class="header">
+
+                <h1>Projects On Progress</h1>
+
+                <p>Manage ongoing engineering projects.</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             PROJECTS FINISHED SECTION
+             TEMPORARILY HIDDEN
+        ================================== -->
+
+        <section
+            id="projectsFinishedSection"
+            style="display: none;"
+        >
+
+            <div class="header">
+
+                <h1>Projects Finished</h1>
+
+                <p>View completed engineering projects.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =================================
+         EDIT SERVICE MODAL
+    ================================== -->
+
+    <div id="editServiceModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Edit Service</h2>
+
+            <form id="editServiceForm">
+
+                <label>Equipment Name</label>
+
+                <input
+                    type="text"
+                    id="editServiceEquipment"
+                    required
+                >
+
+
+                <label>Equipment Number</label>
+
+                <input
+                    type="text"
+                    id="editServiceUnitNumber"
+                    required
+                >
+
+
+                <label>Service Category</label>
+
+                <select id="editServiceCategory" required>
+
+                    <option value="Welding Repair">Welding Repair</option>
+                    <option value="Mechanical Repair">Mechanical Repair</option>
+                    <option value="Hydraulic Repair">Hydraulic Repair</option>
+                    <option value="Electrical Repair">Electrical Repair</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Other">Other</option>
+
+                </select>
+
+
+                <label>Problem Description</label>
+
+                <textarea
+                    id="editServiceProblem"
+                    required
+                ></textarea>
+
+
+                <label>Service Location</label>
+
+                <input
+                    type="text"
+                    id="editServiceLocation"
+                    required
+                >
+
+
+                <label>Start Date</label>
+
+                <input
+                    type="date"
+                    id="editServiceStartDate"
+                    required
+                >
+
+
+                <label>Target Completion</label>
+
+                <input
+                    type="date"
+                    id="editServiceEndDate"
+                    required
+                >
+
+
+                <label>Service Progress (%)</label>
+
+                <input
+                    type="number"
+                    id="editServiceProgress"
+                    min="0"
+                    max="100"
+                    required
+                >
+
+
+                <label>Change Before Repair Photo</label>
+
+                <input
+                    type="file"
+                    id="editServiceImage"
+                    accept="image/*"
+                >
+
+                <br><br>
+
+
+                <button type="submit">
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelServiceEdit"
+                >
+                    Cancel
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+         EDIT PROJECT MODAL
+    ================================== -->
+
+    <div id="editModal" class="modal">
+
+        <div class="modal-content">
+
+            <h2>Edit Project</h2>
+
+            <form id="editProjectForm">
+
+                <label>Project Name</label>
+
+                <input
+                    type="text"
+                    id="editName"
+                    required
+                >
+
+
+                <label>Category</label>
+
+                <input
+                    type="text"
+                    id="editCategory"
+                    required
+                >
+
+
+                <label>Location</label>
+
+                <input
+                    type="text"
+                    id="editLocation"
+                >
+
+
+                <label>Year</label>
+
+                <input
+                    type="number"
+                    id="editYear"
+                >
+
+
+                <label>Description</label>
+
+                <textarea
+                    id="editDescription"
+                ></textarea>
+
+
+                <label>Start Date</label>
+
+                <input
+                    type="date"
+                    id="editStartDate"
+                >
+
+
+                <label>End Date</label>
+
+                <input
+                    type="date"
+                    id="editEndDate"
+                >
+
+
+                <label>Progress (%)</label>
+
+                <input
+                    type="number"
+                    id="editProgress"
+                    min="0"
+                    max="100"
+                    required
+                >
+
+
+                <label>Change Project Image</label>
+
+                <input
+                    type="file"
+                    id="editImage"
+                    accept="image/*"
+                >
+
+                <br><br>
+
+
+                <button type="submit">
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelEdit"
+                >
+                    Cancel
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+<!-- DOCUMENT VIEWER MODAL -->
+<div id="documentViewerModal" class="document-viewer-modal">
+
+    <div class="document-viewer-container">
+
+        <div class="document-viewer-header">
+            <div class="document-viewer-info">
+                <h2 id="viewerDocumentName">Document Viewer</h2>
+                <p id="viewerDocumentSize">Document Preview</p>
+            </div>
+
+            <div class="document-viewer-actions">
+                <button type="button" id="viewerDownloadButton">
+                    Download
+                </button>
+
+                <button type="button"
+                    id="closeDocumentViewer"
+                    class="viewer-close-button">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <div id="documentViewerContent"
+            class="document-viewer-content">
+
+            <p>Loading document...</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PROJECT & SERVICE DETAIL MODAL -->
+<div id="recordDetailModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="record-detail-header">
+            <h2 id="recordDetailTitle">Record Details</h2>
+
+            <button
+                type="button"
+                id="closeRecordDetail">
+                Close
+            </button>
+        </div>
+
+        <div id="recordDetailBody">
+            <!-- Detail data akan ditampilkan oleh JavaScript -->
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- ADMIN JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
