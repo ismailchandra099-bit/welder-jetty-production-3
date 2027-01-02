@@ -1,13 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="eng">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>WELDER</title>
 
-    <!-- Menghubungkan CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -16,53 +15,185 @@
     <header>
         <div class="logo">WELDER JETTY PRODUCTION 3.</div>
 
-       <nav>
-    <a href="./LOCAL%20DATA/index.html">LOCAL DATA</a>
-</nav>
+        <nav>
+            <select id="languageSwitcher" aria-label="Select language">
+                <option value="en">🇬🇧 English</option>
+                <option value="id">🇮🇩 Indonesia</option>
+                <option value="zh">🇨🇳 中文</option>
+            </select>
+
+            <a href="./LOCAL%20DATA/index.html"
+               data-translate="localData">
+                LOCAL DATA
+            </a>
+        </nav>
     </header>
 
     <section class="hero">
         <div class="hero-content">
+
             <h1>WELDER<br>JETTY PRODUCTION 3</h1>
 
-            <p>
+            <p data-translate="heroDescription">
                 Engineering, Maintenance,
                 Fabrication and Construction Services.
             </p>
 
         </div>
     </section>
+
     <section class="services">
-        <h2>OUR SERVICES</h2>
+
+        <h2 data-translate="servicesTitle">
+            OUR SERVICES
+        </h2>
 
         <div class="service-container">
 
             <div class="service-card">
-                <h3>Engineering Design</h3>
-                <p>Mechanical and structural engineering design.</p>
+                <h3 data-translate="engineering">
+                    Engineering Design
+                </h3>
+                <p data-translate="engineeringDesc">
+                    Mechanical and structural engineering design.
+                </p>
             </div>
 
             <div class="service-card">
-                <h3>Maintenance</h3>
-                <p>Maintenance industrial equipment.</p>
+                <h3 data-translate="maintenance">
+                    Maintenance
+                </h3>
+                <p data-translate="maintenanceDesc">
+                    Maintenance industrial equipment.
+                </p>
             </div>
 
             <div class="service-card">
-                <h3>Fabrication</h3>
-                <p>Steel fabrication and industrial equipment.</p>
+                <h3 data-translate="fabrication">
+                    Fabrication
+                </h3>
+                <p data-translate="fabricationDesc">
+                    Steel fabrication and industrial equipment.
+                </p>
             </div>
 
             <div class="service-card">
-                <h3>Construction</h3>
-                <p>Industrial construction and installation.</p>
+                <h3 data-translate="construction">
+                    Construction
+                </h3>
+                <p data-translate="constructionDesc">
+                    Industrial construction and installation.
+                </p>
             </div>
 
         </div>
     </section>
 
-    <footer>
+    <footer data-translate="footer">
         © 2026 PT. IMIP. All Rights Reserved.
     </footer>
+
+
+    <!-- MULTI LANGUAGE SYSTEM -->
+
+    <script>
+
+        const translations = {
+
+            en: {
+                localData: "LOCAL DATA",
+                heroDescription: "Engineering, Maintenance, Fabrication and Construction Services.",
+                servicesTitle: "OUR SERVICES",
+                engineering: "Engineering Design",
+                engineeringDesc: "Mechanical and structural engineering design.",
+                maintenance: "Maintenance",
+                maintenanceDesc: "Industrial equipment maintenance.",
+                fabrication: "Fabrication",
+                fabricationDesc: "Steel fabrication and industrial equipment.",
+                construction: "Construction",
+                constructionDesc: "Industrial construction and installation.",
+                footer: "© 2026 PT. IMIP. All Rights Reserved."
+            },
+
+            id: {
+                localData: "DATA LOKAL",
+                heroDescription: "Layanan Rekayasa Teknik, Pemeliharaan, Fabrikasi dan Konstruksi.",
+                servicesTitle: "LAYANAN KAMI",
+                engineering: "Desain Rekayasa Teknik",
+                engineeringDesc: "Desain teknik mesin dan struktur.",
+                maintenance: "Pemeliharaan",
+                maintenanceDesc: "Pemeliharaan peralatan industri.",
+                fabrication: "Fabrikasi",
+                fabricationDesc: "Fabrikasi baja dan peralatan industri.",
+                construction: "Konstruksi",
+                constructionDesc: "Konstruksi dan instalasi industri.",
+                footer: "© 2026 PT. IMIP. Hak Cipta Dilindungi."
+            },
+
+            zh: {
+                localData: "本地数据",
+                heroDescription: "工程设计、设备维护、制造及建筑施工服务。",
+                servicesTitle: "我们的服务",
+                engineering: "工程设计",
+                engineeringDesc: "机械与结构工程设计。",
+                maintenance: "设备维护",
+                maintenanceDesc: "工业设备维护服务。",
+                fabrication: "制造加工",
+                fabricationDesc: "钢结构制造及工业设备加工。",
+                construction: "工程施工",
+                constructionDesc: "工业建筑施工与设备安装。",
+                footer: "© 2026 PT. IMIP. 版权所有。"
+            }
+
+        };
+
+        const languageSwitcher =
+            document.getElementById("languageSwitcher");
+
+        function changeLanguage(language) {
+
+            const selectedLanguage = translations[language];
+
+            document.querySelectorAll("[data-translate]")
+                .forEach(element => {
+
+                    const key = element.getAttribute("data-translate");
+
+                    if (selectedLanguage[key]) {
+                        element.textContent = selectedLanguage[key];
+                    }
+
+                });
+
+            document.documentElement.lang = language;
+
+            localStorage.setItem("websiteLanguage", language);
+
+            document.title = language === "id"
+                ? "WELDER - Layanan Teknik"
+                : language === "zh"
+                ? "WELDER - 工程服务"
+                : "WELDER";
+        }
+
+        // Load saved language
+
+        const savedLanguage =
+            localStorage.getItem("websiteLanguage") || "en";
+
+        languageSwitcher.value = savedLanguage;
+
+        changeLanguage(savedLanguage);
+
+        // Change language when selected
+
+        languageSwitcher.addEventListener("change", function() {
+
+            changeLanguage(this.value);
+
+        });
+
+    </script>
 
 </body>
 </html>

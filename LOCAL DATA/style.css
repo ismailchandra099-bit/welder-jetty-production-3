@@ -1107,3 +1107,34 @@ td button:last-child:hover {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =========================================
+   MULTILINGUAL ADMIN LANGUAGE SWITCHER
+========================================= */
+.admin-language-control {
+    padding: 0 12px 18px;
+    margin: -10px 0 20px;
+    border-bottom: 1px solid #3b4656;
+}
+.admin-language-control label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+.admin-language-control select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #526176;
+    border-radius: 6px;
+    background: #243e64;
+    color: #ffffff;
+    font-size: 13px;
+    cursor: pointer;
+}
+.admin-language-control select:focus {
+    outline: 2px solid #f28c28;
+    outline-offset: 2px;
+}

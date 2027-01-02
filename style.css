@@ -234,3 +234,63 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* =================================
+   MULTI LANGUAGE SWITCHER
+================================= */
+
+header nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+#languageSwitcher {
+    background-color: #0b1d35;
+    color: white;
+    border: 1px solid #38a5ff;
+    padding: 9px 12px;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    outline: none;
+}
+
+#languageSwitcher:hover {
+    background-color: #14568c;
+}
+
+#languageSwitcher option {
+    background-color: #01060d;
+    color: white;
+}
+
+/* RESPONSIVE LANGUAGE SWITCHER */
+
+@media (max-width: 600px) {
+
+    header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        font-size: 17px;
+    }
+
+    header nav {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    nav a {
+        margin-left: 0;
+    }
+
+    #languageSwitcher {
+        font-size: 13px;
+    }
+
+}

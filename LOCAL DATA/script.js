@@ -1,7 +1,7 @@
 
 /* ==================================================
    WELDER JETTY PRODUCTION 3
-   LOCAL DATA PANEL SYSTEM
+   ADMIN PANEL SYSTEM
 ================================================== */
 
 
@@ -769,7 +769,7 @@ function showRecordDetail(title, entries, imageData, imageAlt) {
     const heading = document.getElementById("recordDetailTitle");
     const body = document.getElementById("recordDetailBody");
     if (!modal || !heading || !body) {
-        alert("Record detail window is not available. Please check admin/index.html.");
+        alert("Record detail window is not available. Please check the Local Data page (admin/index.html).");
         return;
     }
     heading.textContent = title;
