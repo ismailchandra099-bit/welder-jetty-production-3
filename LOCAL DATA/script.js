@@ -148,8 +148,8 @@ function displayProjects() {
 
                 const image = document.createElement("img");
 
-                image.src = project.image;
                 image.alt = project.name || "Project Image";
+                setStoredImageSource(image, project.image);
 
                 image.style.width = "80px";
                 image.style.height = "60px";
@@ -376,7 +376,7 @@ const projectForm = document.getElementById("projectForm");
 
 if (projectForm) {
 
-    projectForm.addEventListener("submit", function(event) {
+    projectForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -415,89 +415,36 @@ if (projectForm) {
         }
 
 
-        function addProject(imageData) {
+        try {
+            const imageReference = imageFile
+                ? await saveMediaImage("project-" + Date.now() + "-" + Math.random().toString(36).slice(2), imageFile, imageFile.name)
+                : "";
 
             const newProject = {
-
-                name:
-                    document.getElementById("projectName").value.trim(),
-
-                category:
-                    document.getElementById("projectCategory").value.trim(),
-
-                location:
-                    document.getElementById("projectLocation").value.trim(),
-
-                year:
-                    document.getElementById("projectYear")?.value || "",
-
-                description:
-                    document.getElementById("projectDescription").value.trim(),
-
-                image: imageData,
-
-                startDate: startDate,
-
-                endDate: endDate,
-
-                progress: progress
-
+                name: document.getElementById("projectName").value.trim(),
+                category: document.getElementById("projectCategory").value.trim(),
+                location: document.getElementById("projectLocation").value.trim(),
+                year: document.getElementById("projectYear")?.value || "",
+                description: document.getElementById("projectDescription").value.trim(),
+                image: imageReference,
+                startDate,
+                endDate,
+                progress
             };
 
-
             projects.push(newProject);
-
             if (!saveProjects()) {
-
                 projects.pop();
-
+                if (imageReference) await deleteMediaImage(imageReference);
                 return;
-
             }
 
             projectForm.reset();
-
             displayProjects();
-
             alert("Project successfully added!");
-
-        }
-
-
-        if (imageFile) {
-
-            if (!imageFile.type.startsWith("image/")) {
-
-                alert("Please select an image file!");
-
-                return;
-
-            }
-
-            if (imageFile.size > 5 * 1024 * 1024) {
-
-                alert("Maximum image size is 5 MB!");
-
-                return;
-
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function() {
-                addProject(reader.result);
-            };
-
-            reader.onerror = function() {
-                alert("Failed to read project image!");
-            };
-
-            reader.readAsDataURL(imageFile);
-
-        } else {
-
-            addProject("");
-
+        } catch (error) {
+            console.error("Project save error:", error);
+            alert("Project gagal disimpan. Foto belum berhasil disimpan ke penyimpanan browser.");
         }
 
     });
@@ -580,7 +527,7 @@ const editProjectForm =
 
 if (editProjectForm) {
 
-    editProjectForm.addEventListener("submit", function(event) {
+    editProjectForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -631,93 +578,47 @@ if (editProjectForm) {
             document.getElementById("editImage").files[0];
 
 
-        function updateProject(imageData) {
+        const oldProject = { ...project };
+        let newImageReference = null;
 
-            const oldProject = { ...project };
+        try {
+            if (imageFile) {
+                newImageReference = await saveMediaImage(
+                    "project-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+                    imageFile,
+                    imageFile.name
+                );
+            }
 
-
-            project.name =
-                document.getElementById("editName").value.trim();
-
-            project.category =
-                document.getElementById("editCategory").value.trim();
-
-            project.location =
-                document.getElementById("editLocation").value.trim();
-
-            project.year =
-                document.getElementById("editYear").value;
-
-            project.description =
-                document.getElementById("editDescription").value.trim();
-
+            project.name = document.getElementById("editName").value.trim();
+            project.category = document.getElementById("editCategory").value.trim();
+            project.location = document.getElementById("editLocation").value.trim();
+            project.year = document.getElementById("editYear").value;
+            project.description = document.getElementById("editDescription").value.trim();
             project.startDate = startDate;
-
             project.endDate = endDate;
-
             project.progress = progress;
 
-
-            if (imageData !== null) {
-                project.image = imageData;
-            }
-
+            if (newImageReference !== null) project.image = newImageReference;
 
             if (!saveProjects()) {
-
                 Object.assign(project, oldProject);
-
+                if (newImageReference) await deleteMediaImage(newImageReference);
                 return;
-
             }
 
-
+            if (newImageReference && oldProject.image) await deleteMediaImage(oldProject.image);
             displayProjects();
-
-            document.getElementById("editModal").style.display =
-                "none";
-
+            document.getElementById("editModal").style.display = "none";
             editingProjectIndex = null;
-
             alert("Project successfully updated!");
-
-        }
-
-
-        if (imageFile) {
-
-            if (!imageFile.type.startsWith("image/")) {
-
-                alert("Please select an image file!");
-
-                return;
-
+        } catch (error) {
+            Object.assign(project, oldProject);
+            if (newImageReference) {
+                try { await deleteMediaImage(newImageReference); } catch (cleanupError) { console.error(cleanupError); }
             }
-
-            if (imageFile.size > 5 * 1024 * 1024) {
-
-                alert("Maximum image size is 5 MB!");
-
-                return;
-
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function() {
-                updateProject(reader.result);
-            };
-
-            reader.onerror = function() {
-                alert("Failed to read project image!");
-            };
-
-            reader.readAsDataURL(imageFile);
-
-        } else {
-
-            updateProject(null);
-
+            console.error("Project update error:", error);
+            alert("Project gagal diperbarui. Data sebelumnya dipertahankan.");
         }
 
     });
@@ -753,6 +654,10 @@ function deleteProject(index) {
 
     }
 
+
+    if (deletedProject.image) {
+        deleteMediaImage(deletedProject.image).catch(error => console.error("Photo cleanup failed:", error));
+    }
 
     displayProjects();
 
@@ -791,8 +696,8 @@ function showRecordDetail(title, entries, imageData, imageAlt) {
         const imageWrap = document.createElement("div");
         imageWrap.className = "record-detail-image-wrap";
         const image = document.createElement("img");
-        image.src = imageData;
         image.alt = imageAlt || "Record image";
+        setStoredImageSource(image, imageData);
         imageWrap.appendChild(image);
         body.appendChild(imageWrap);
     }
@@ -982,9 +887,8 @@ function displayServices() {
 
                 const image = document.createElement("img");
 
-                image.src = service.beforeImage;
-
                 image.alt = "Before Repair";
+                setStoredImageSource(image, service.beforeImage);
 
                 image.style.width = "100px";
 
@@ -1092,7 +996,7 @@ const serviceForm = document.getElementById("serviceForm");
 
 if (serviceForm) {
 
-    serviceForm.addEventListener("submit", function(event) {
+    serviceForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -1144,93 +1048,38 @@ if (serviceForm) {
         }
 
 
-        function addService(imageData) {
+        try {
+            const imageReference = imageFile
+                ? await saveMediaImage("service-" + Date.now() + "-" + Math.random().toString(36).slice(2), imageFile, imageFile.name)
+                : "";
 
             const newService = {
-
                 id: generateServiceID(),
-
-                equipment: equipment,
-
-                unitNumber: unitNumber,
-
-                category: category,
-
-                problem: problem,
-
-                location: location,
-
-                startDate: startDate,
-
-                endDate: endDate,
-
-                progress: progress,
-
-                beforeImage: imageData,
-
+                equipment,
+                unitNumber,
+                category,
+                problem,
+                location,
+                startDate,
+                endDate,
+                progress,
+                beforeImage: imageReference,
                 createdAt: new Date().toISOString()
-
             };
-
 
             services.push(newService);
-
-
             if (!saveServices()) {
-
                 services.pop();
-
+                if (imageReference) await deleteMediaImage(imageReference);
                 return;
-
             }
-
 
             displayServices();
-
             serviceForm.reset();
-
-            alert(
-                "Service successfully added!\nService ID: " +
-                newService.id
-            );
-
-        }
-
-
-        if (imageFile) {
-
-            if (!imageFile.type.startsWith("image/")) {
-
-                alert("Please select an image file!");
-
-                return;
-
-            }
-
-            if (imageFile.size > 1 * 1024 * 1024) {
-
-                alert("Maximum photo size is 1 MB!");
-
-                return;
-
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function() {
-                addService(reader.result);
-            };
-
-            reader.onerror = function() {
-                alert("Failed to read service image!");
-            };
-
-            reader.readAsDataURL(imageFile);
-
-        } else {
-
-            addService("");
-
+            alert("Service successfully added!\\nService ID: " + newService.id);
+        } catch (error) {
+            console.error("Service save error:", error);
+            alert("Service gagal disimpan. Foto belum berhasil disimpan ke penyimpanan browser.");
         }
 
     });
@@ -1313,7 +1162,7 @@ const editServiceForm =
 
 if (editServiceForm) {
 
-    editServiceForm.addEventListener("submit", function(event) {
+    editServiceForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
@@ -1365,93 +1214,47 @@ if (editServiceForm) {
             document.getElementById("editServiceImage").files[0];
 
 
-        function updateService(imageData) {
+        const oldService = { ...service };
+        let newImageReference = null;
 
-            const oldService = { ...service };
+        try {
+            if (imageFile) {
+                newImageReference = await saveMediaImage(
+                    "service-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+                    imageFile,
+                    imageFile.name
+                );
+            }
 
-
-            service.equipment =
-                document.getElementById("editServiceEquipment").value.trim();
-
-            service.unitNumber =
-                document.getElementById("editServiceUnitNumber").value.trim();
-
-            service.category =
-                document.getElementById("editServiceCategory").value;
-
-            service.problem =
-                document.getElementById("editServiceProblem").value.trim();
-
-            service.location =
-                document.getElementById("editServiceLocation").value.trim();
-
+            service.equipment = document.getElementById("editServiceEquipment").value.trim();
+            service.unitNumber = document.getElementById("editServiceUnitNumber").value.trim();
+            service.category = document.getElementById("editServiceCategory").value;
+            service.problem = document.getElementById("editServiceProblem").value.trim();
+            service.location = document.getElementById("editServiceLocation").value.trim();
             service.startDate = startDate;
-
             service.endDate = endDate;
-
             service.progress = progress;
 
-
-            if (imageData !== null) {
-                service.beforeImage = imageData;
-            }
-
+            if (newImageReference !== null) service.beforeImage = newImageReference;
 
             if (!saveServices()) {
-
                 Object.assign(service, oldService);
-
+                if (newImageReference) await deleteMediaImage(newImageReference);
                 return;
-
             }
 
-
+            if (newImageReference && oldService.beforeImage) await deleteMediaImage(oldService.beforeImage);
             displayServices();
-
-            document.getElementById("editServiceModal").style.display =
-                "none";
-
+            document.getElementById("editServiceModal").style.display = "none";
             editingServiceIndex = null;
-
             alert("Service successfully updated!");
-
-        }
-
-
-        if (imageFile) {
-
-            if (!imageFile.type.startsWith("image/")) {
-
-                alert("Please select an image file!");
-
-                return;
-
+        } catch (error) {
+            Object.assign(service, oldService);
+            if (newImageReference) {
+                try { await deleteMediaImage(newImageReference); } catch (cleanupError) { console.error(cleanupError); }
             }
-
-            if (imageFile.size > 1 * 1024 * 1024) {
-
-                alert("Maximum photo size is 1 MB!");
-
-                return;
-
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function() {
-                updateService(reader.result);
-            };
-
-            reader.onerror = function() {
-                alert("Failed to read service image!");
-            };
-
-            reader.readAsDataURL(imageFile);
-
-        } else {
-
-            updateService(null);
-
+            console.error("Service update error:", error);
+            alert("Service gagal diperbarui. Data sebelumnya dipertahankan.");
         }
 
     });
@@ -1487,6 +1290,10 @@ function deleteService(index) {
 
     }
 
+
+    if (deletedService.beforeImage) {
+        deleteMediaImage(deletedService.beforeImage).catch(error => console.error("Photo cleanup failed:", error));
+    }
 
     displayServices();
 
@@ -1565,8 +1372,10 @@ showAdminSection("dashboardSection");
 ========================================= */
 
 const JOBPLAN_DB_NAME = "EngineeringJobPlanDB";
-const JOBPLAN_DB_VERSION = 1;
+const JOBPLAN_DB_VERSION = 2;
 const JOBPLAN_STORE_NAME = "jobPlanDocuments";
+const MEDIA_IMAGE_STORE_NAME = "projectServiceImages";
+const MEDIA_IMAGE_PREFIX = "idb-image:";
 
 // 1. Membuka database IndexedDB
 function openJobPlanDB() {
@@ -1589,6 +1398,11 @@ function openJobPlanDB() {
                     unique: false
                 });
             }
+
+            // Separate store for Project and Service photos.
+            if (!db.objectStoreNames.contains(MEDIA_IMAGE_STORE_NAME)) {
+                db.createObjectStore(MEDIA_IMAGE_STORE_NAME, { keyPath: "id" });
+            }
         };
 
         request.onsuccess = function() {
@@ -1599,6 +1413,121 @@ function openJobPlanDB() {
             reject(request.error);
         };
     });
+}
+
+// Store photos as Blob objects in IndexedDB, not Base64 in localStorage.
+async function saveMediaImage(recordId, fileOrBlob, fileName) {
+    const db = await openJobPlanDB();
+    const record = {
+        id: recordId,
+        blob: fileOrBlob,
+        name: fileName || (fileOrBlob && fileOrBlob.name) || "image",
+        type: fileOrBlob && fileOrBlob.type ? fileOrBlob.type : "image/jpeg",
+        updatedAt: new Date().toISOString()
+    };
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(MEDIA_IMAGE_STORE_NAME, "readwrite");
+        transaction.objectStore(MEDIA_IMAGE_STORE_NAME).put(record);
+        transaction.oncomplete = () => { db.close(); resolve(MEDIA_IMAGE_PREFIX + recordId); };
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+        transaction.onabort = () => { db.close(); reject(transaction.error || new Error("Image save aborted.")); };
+    });
+}
+
+async function getMediaImage(imageReference) {
+    if (!imageReference || !String(imageReference).startsWith(MEDIA_IMAGE_PREFIX)) return null;
+    const imageId = String(imageReference).slice(MEDIA_IMAGE_PREFIX.length);
+    const db = await openJobPlanDB();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(MEDIA_IMAGE_STORE_NAME, "readonly");
+        const request = transaction.objectStore(MEDIA_IMAGE_STORE_NAME).get(imageId);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+        transaction.oncomplete = () => db.close();
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+    });
+}
+
+async function deleteMediaImage(imageReference) {
+    if (!imageReference || !String(imageReference).startsWith(MEDIA_IMAGE_PREFIX)) return;
+    const imageId = String(imageReference).slice(MEDIA_IMAGE_PREFIX.length);
+    const db = await openJobPlanDB();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(MEDIA_IMAGE_STORE_NAME, "readwrite");
+        transaction.objectStore(MEDIA_IMAGE_STORE_NAME).delete(imageId);
+        transaction.oncomplete = () => { db.close(); resolve(); };
+        transaction.onerror = () => { db.close(); reject(transaction.error); };
+    });
+}
+
+async function setStoredImageSource(imageElement, imageReference) {
+    // Defer until the IndexedDB constants below have been initialized.
+    await Promise.resolve();
+    if (!imageElement || !imageReference) return;
+    if (String(imageReference).startsWith(MEDIA_IMAGE_PREFIX)) {
+        try {
+            const record = await getMediaImage(imageReference);
+            if (record && record.blob) {
+                if (imageElement.dataset.objectUrl) URL.revokeObjectURL(imageElement.dataset.objectUrl);
+                const objectUrl = URL.createObjectURL(record.blob);
+                imageElement.dataset.objectUrl = objectUrl;
+                imageElement.src = objectUrl;
+            } else {
+                imageElement.alt = "Image not found in this browser storage";
+            }
+        } catch (error) {
+            console.error("Unable to load stored image:", error);
+            imageElement.alt = "Unable to load image";
+        }
+    } else {
+        // Backward compatibility for old Base64 image data.
+        imageElement.src = imageReference;
+    }
+}
+
+// Move legacy Base64 photos out of localStorage. Existing records are retained.
+async function migrateLegacyProjectServiceImages() {
+    let changedProjects = false;
+    let changedServices = false;
+
+    const migrateOne = async (record, field, id) => {
+        const value = record && record[field];
+        if (typeof value !== "string" || !value.startsWith("data:image/")) return;
+        const response = await fetch(value);
+        const blob = await response.blob();
+        const reference = await saveMediaImage(id, blob, id + ".image");
+        record[field] = reference;
+        return true;
+    };
+
+    try {
+        for (let i = 0; i < projects.length; i++) {
+            const changed = await migrateOne(projects[i], "image", "project-" + i + "-" + Date.now());
+            if (changed) changedProjects = true;
+        }
+        for (let i = 0; i < services.length; i++) {
+            const changed = await migrateOne(services[i], "beforeImage", "service-" + i + "-" + Date.now());
+            if (changed) changedServices = true;
+        }
+
+        if (changedProjects) {
+            localStorage.setItem("engineeringProjects", JSON.stringify(projects));
+        }
+        if (changedServices) {
+            localStorage.setItem("engineeringServices", JSON.stringify(services));
+        }
+        if (changedProjects || changedServices) {
+            displayProjects();
+            displayServices();
+            console.info("Legacy Project/Service photos migrated to IndexedDB.");
+        }
+    } catch (error) {
+        console.error("Photo migration did not complete. Existing data was left in place where possible:", error);
+        alert("Sebagian foto lama belum berhasil dipindahkan. Jangan hapus data browser. Periksa koneksi/ruang penyimpanan lalu muat ulang halaman.");
+    }
 }
 
 // 2. Menyimpan dokumen ke IndexedDB
@@ -2491,3 +2420,6 @@ function showJobPlanDetail(index) {
 
 // 16. Menampilkan data saat halaman dibuka
 displayJobPlans();
+
+// Migrate old Base64 Project/Service photos after all data functions are ready.
+migrateLegacyProjectServiceImages();
